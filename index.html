@@ -184,46 +184,49 @@ canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;}
 }
 
 /* ── Pot animation ── */
-.pot-wrap{
-  position:relative;
-  width:90px;height:90px;
-  display:flex;align-items:flex-end;justify-content:center;
-  margin-bottom:36px;
+/* ── Table animation ── */
+.table-wrap{
+  position:relative;width:220px;height:160px;
+  margin:0 auto 36px;
 }
-.pot-svg{width:90px;height:90px;}
-.bubble{
-  position:absolute;
-  border-radius:50%;
-  background:rgba(201,168,76,.55);
-  animation:bubble-rise var(--dur) ease-in infinite var(--delay);
+.table-svg{width:100%;height:100%;}
+/* Items fade in sequentially */
+.tbl-item{opacity:0;transition:opacity .8s ease, transform .8s ease;transform:translateY(-6px);}
+.tbl-item.show{opacity:1;transform:translateY(0);}
+/* Candle flame flicker */
+@keyframes flicker{
+  0%,100%{transform:scaleY(1) skewX(0deg);opacity:1;}
+  25%{transform:scaleY(1.08) skewX(2deg);opacity:.9;}
+  50%{transform:scaleY(.94) skewX(-2deg);opacity:.95;}
+  75%{transform:scaleY(1.05) skewX(1deg);opacity:.85;}
+}
+.candle-flame{animation:flicker 1.4s ease-in-out infinite;transform-origin:center bottom;}
+/* Wine shimmer */
+@keyframes wine-shimmer{
+  0%,100%{opacity:.7;}50%{opacity:1;}
+}
+.wine-surface{animation:wine-shimmer 2.2s ease-in-out infinite;}
+/* Sparkle on cutlery */
+@keyframes sparkle{
+  0%,100%{opacity:0;}50%{opacity:.9;}
+}
+.cutlery-spark{animation:sparkle var(--sd) ease-in-out infinite var(--delay);}
+/* Rose petals drift */
+@keyframes petal-drift{
+  0%{opacity:0;transform:translateY(0) rotate(0deg);}
+  20%{opacity:.8;}
+  100%{opacity:0;transform:translateY(-22px) rotate(25deg);}
+}
+.petal{
+  position:absolute;font-size:9px;
+  animation:petal-drift var(--pd) ease-in infinite var(--pdelay);
   opacity:0;
 }
-@keyframes bubble-rise{
-  0%{opacity:0;transform:translateY(0) scale(.4);}
-  20%{opacity:.9;}
-  80%{opacity:.5;}
-  100%{opacity:0;transform:translateY(-36px) scale(1.1);}
-}
-.steam{
-  position:absolute;
-  bottom:72px;
-  width:6px;height:22px;
-  border-radius:99px;
-  background:rgba(255,255,255,.12);
-  animation:steam-rise var(--sdur) ease-in-out infinite var(--sdelay);
-  opacity:0;
-  transform-origin:center bottom;
-}
-@keyframes steam-rise{
-  0%{opacity:0;transform:translateY(0) scaleX(1);}
-  30%{opacity:.7;transform:translateY(-8px) scaleX(1.3);}
-  100%{opacity:0;transform:translateY(-28px) scaleX(.6);}
-}
-.pot-section-label{
+.table-section-label{
   font-size:10px;letter-spacing:.28em;text-transform:uppercase;
   color:rgba(201,168,76,.4);margin-bottom:10px;
 }
-.pot-section-title{
+.table-section-title{
   font-family:'Playfair Display',serif;
   font-size:15px;color:rgba(255,255,255,.6);
   margin-bottom:36px;font-style:italic;
@@ -233,6 +236,51 @@ canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;}
   background:linear-gradient(90deg,transparent,rgba(201,168,76,.15),transparent);
   margin:8px 0 36px;
 }
+
+/* ── Pickup choice ── */
+.pickup-wrap{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  width:100%;margin-bottom:4px;
+}
+.pickup-card{
+  border:1px solid rgba(201,168,76,.2);
+  border-radius:14px;padding:20px 14px;
+  text-align:center;cursor:pointer;
+  background:rgba(255,255,255,.03);
+  transition:all .25s;
+}
+.pickup-card:hover{
+  border-color:rgba(201,168,76,.55);
+  background:rgba(201,168,76,.06);
+  transform:translateY(-2px);
+}
+.pickup-card.selected{
+  border-color:#c9a84c;border-width:2px;
+  background:rgba(201,168,76,.1);
+}
+.pickup-icon{font-size:30px;margin-bottom:10px;}
+.pickup-title{
+  font-family:'Playfair Display',serif;
+  font-size:14px;font-weight:600;color:#fff;margin-bottom:4px;
+}
+.pickup-sub{font-size:11px;color:rgba(255,255,255,.35);line-height:1.5;}
+.pickup-confirm{
+  width:100%;text-align:center;
+  animation:fadeIn .5s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.pickup-confirm-icon{font-size:38px;margin-bottom:10px;}
+.pickup-confirm-text{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:15px;color:rgba(201,168,76,.85);line-height:1.75;margin-bottom:14px;
+}
+.pickup-change{
+  background:transparent;border:1px solid rgba(255,255,255,.12);
+  border-radius:99px;padding:6px 18px;
+  font-size:11.5px;color:rgba(255,255,255,.35);
+  cursor:pointer;transition:all .2s;letter-spacing:.05em;
+}
+.pickup-change:hover{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.6);}
 </style>
 </head>
 <body>
@@ -276,49 +324,122 @@ canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;}
 
   <div class="divider"></div>
 
-  <div class="pot-section-label">Nel frattempo</div>
-  <div class="pot-section-title">Qualcosa di buono sta già cuocendo…</div>
+  <div class="table-section-label">Nel frattempo</div>
+  <div class="table-section-title">Il tavolo si sta preparando per voi…</div>
 
-  <div class="pot-wrap" id="pot-wrap">
-    <!-- SVG pot -->
-    <svg class="pot-svg" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- handles -->
-      <rect x="8" y="38" width="10" height="6" rx="3" fill="rgba(201,168,76,0.4)"/>
-      <rect x="72" y="38" width="10" height="6" rx="3" fill="rgba(201,168,76,0.4)"/>
-      <!-- pot body -->
-      <path d="M18 38 Q18 72 45 72 Q72 72 72 38 Z" fill="rgba(26,26,50,0.9)" stroke="rgba(201,168,76,0.45)" stroke-width="1.2"/>
-      <!-- liquid surface (animated) -->
-      <clipPath id="pot-clip">
-        <path d="M18 38 Q18 72 45 72 Q72 72 72 38 Z"/>
-      </clipPath>
-      <g clip-path="url(#pot-clip)">
-        <rect id="liquid" x="18" y="50" width="54" height="24" fill="rgba(201,168,76,0.12)"/>
-        <!-- surface wave -->
-        <path id="wave1" d="M18 50 Q31 47 45 50 Q59 53 72 50" stroke="rgba(201,168,76,0.35)" stroke-width="1" fill="none"/>
-        <path id="wave2" d="M18 50 Q31 53 45 50 Q59 47 72 50" stroke="rgba(201,168,76,0.15)" stroke-width="0.8" fill="none"/>
+  <div class="table-wrap" id="table-wrap">
+    <!-- floating petals -->
+    <div class="petal" style="left:30px;top:40px;--pd:3.2s;--pdelay:0s;">🌹</div>
+    <div class="petal" style="left:160px;top:50px;--pd:2.8s;--pdelay:1.1s;">🌸</div>
+    <div class="petal" style="left:100px;top:35px;--pd:3.6s;--pdelay:2s;">🌹</div>
+
+    <svg class="table-svg" viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- TABLE TOP -->
+      <ellipse cx="110" cy="118" rx="95" ry="18" fill="rgba(26,20,10,0.9)" stroke="rgba(201,168,76,0.35)" stroke-width="1"/>
+      <!-- table leg suggestion -->
+      <rect x="100" y="134" width="20" height="18" rx="3" fill="rgba(26,20,10,0.8)" stroke="rgba(201,168,76,0.2)" stroke-width="0.8"/>
+
+      <!-- TABLECLOTH -->
+      <ellipse cx="110" cy="115" rx="88" ry="15" fill="rgba(201,168,76,0.07)" stroke="rgba(201,168,76,0.25)" stroke-width="0.8"/>
+
+      <!-- ── PLATE LEFT ── -->
+      <g class="tbl-item" id="tbl-plate-l">
+        <ellipse cx="72" cy="112" rx="20" ry="5" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+        <ellipse cx="72" cy="111" rx="14" ry="3.5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.5"/>
       </g>
-      <!-- rim -->
-      <rect x="16" y="35" width="58" height="6" rx="3" fill="rgba(26,26,50,0.95)" stroke="rgba(201,168,76,0.5)" stroke-width="1"/>
-      <!-- lid -->
-      <rect x="22" y="28" width="46" height="9" rx="4" fill="rgba(26,26,50,0.95)" stroke="rgba(201,168,76,0.45)" stroke-width="1"/>
-      <!-- lid knob -->
-      <rect x="40" y="23" width="10" height="7" rx="3.5" fill="rgba(201,168,76,0.5)"/>
+
+      <!-- ── PLATE RIGHT ── -->
+      <g class="tbl-item" id="tbl-plate-r">
+        <ellipse cx="148" cy="112" rx="20" ry="5" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+        <ellipse cx="148" cy="111" rx="14" ry="3.5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.5"/>
+      </g>
+
+      <!-- ── FORK LEFT ── -->
+      <g class="tbl-item" id="tbl-fork">
+        <line x1="50" y1="102" x2="50" y2="122" stroke="rgba(201,168,76,0.6)" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="47" y1="102" x2="47" y2="110" stroke="rgba(201,168,76,0.5)" stroke-width="0.8" stroke-linecap="round"/>
+        <line x1="53" y1="102" x2="53" y2="110" stroke="rgba(201,168,76,0.5)" stroke-width="0.8" stroke-linecap="round"/>
+        <!-- spark -->
+        <circle class="cutlery-spark" cx="48" cy="100" r="1.2" fill="rgba(201,168,76,0.9)" style="--sd:2.1s;--delay:0.3s;"/>
+      </g>
+
+      <!-- ── KNIFE RIGHT ── -->
+      <g class="tbl-item" id="tbl-knife">
+        <line x1="96" y1="102" x2="96" y2="122" stroke="rgba(201,168,76,0.6)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M96 102 Q99 106 96 112" stroke="rgba(201,168,76,0.4)" stroke-width="0.8" fill="none"/>
+        <circle class="cutlery-spark" cx="98" cy="100" r="1.2" fill="rgba(201,168,76,0.9)" style="--sd:2.4s;--delay:1.1s;"/>
+      </g>
+
+      <!-- ── WINE GLASS LEFT ── -->
+      <g class="tbl-item" id="tbl-glass-l">
+        <path d="M62 95 Q62 107 72 108 Q82 107 82 95 Z" fill="rgba(180,40,60,0.18)" stroke="rgba(255,255,255,0.25)" stroke-width="0.7"/>
+        <ellipse class="wine-surface" cx="72" cy="95" rx="10" ry="2" fill="rgba(180,40,60,0.35)"/>
+        <line x1="72" y1="108" x2="72" y2="118" stroke="rgba(255,255,255,0.2)" stroke-width="0.7"/>
+        <ellipse cx="72" cy="118" rx="5" ry="1.2" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="0.7"/>
+      </g>
+
+      <!-- ── WINE GLASS RIGHT ── -->
+      <g class="tbl-item" id="tbl-glass-r">
+        <path d="M138 95 Q138 107 148 108 Q158 107 158 95 Z" fill="rgba(180,40,60,0.18)" stroke="rgba(255,255,255,0.25)" stroke-width="0.7"/>
+        <ellipse class="wine-surface" cx="148" cy="95" rx="10" ry="2" fill="rgba(180,40,60,0.35)"/>
+        <line x1="148" y1="108" x2="148" y2="118" stroke="rgba(255,255,255,0.2)" stroke-width="0.7"/>
+        <ellipse cx="148" cy="118" rx="5" ry="1.2" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="0.7"/>
+      </g>
+
+      <!-- ── CANDLE CENTER ── -->
+      <g class="tbl-item" id="tbl-candle">
+        <!-- flame glow -->
+        <ellipse cx="110" cy="80" rx="7" ry="9" fill="rgba(201,168,76,0.08)"/>
+        <!-- flame -->
+        <g class="candle-flame">
+          <path d="M110 72 Q113 76 111 82 Q110 84 109 82 Q107 76 110 72 Z" fill="rgba(255,200,60,0.9)"/>
+          <path d="M110 75 Q112 78 110.5 82 Q110 83 109.5 82 Q108 78 110 75 Z" fill="rgba(255,240,180,0.8)"/>
+        </g>
+        <!-- wick -->
+        <line x1="110" y1="82" x2="110" y2="85" stroke="rgba(80,50,20,0.8)" stroke-width="0.8"/>
+        <!-- candle body -->
+        <rect x="106" y="85" width="8" height="26" rx="1.5" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.2)" stroke-width="0.6"/>
+        <!-- wax drip -->
+        <path d="M106 90 Q104 93 105 96" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- candle base -->
+        <ellipse cx="110" cy="111" rx="6" ry="1.5" fill="rgba(201,168,76,0.3)"/>
+      </g>
+
+      <!-- ── ROSE CENTER ── -->
+      <g class="tbl-item" id="tbl-rose">
+        <circle cx="110" cy="107" r="4" fill="rgba(180,40,60,0.5)" stroke="rgba(255,100,100,0.3)" stroke-width="0.5"/>
+        <path d="M108 105 Q110 103 112 105 Q111 108 110 109 Q109 108 108 105Z" fill="rgba(220,60,80,0.7)"/>
+        <path d="M107 107 Q108 104 110 106 Q109 109 108 109Z" fill="rgba(200,40,60,0.6)"/>
+      </g>
+
     </svg>
-    <!-- bubbles -->
-    <div class="bubble" style="width:7px;height:7px;left:38px;bottom:34px;--dur:1.8s;--delay:0s;"></div>
-    <div class="bubble" style="width:5px;height:5px;left:50px;bottom:32px;--dur:2.2s;--delay:.5s;"></div>
-    <div class="bubble" style="width:6px;height:6px;left:44px;bottom:36px;--dur:1.6s;--delay:1s;"></div>
-    <div class="bubble" style="width:4px;height:4px;left:56px;bottom:33px;--dur:2s;--delay:1.4s;"></div>
-    <div class="bubble" style="width:5px;height:5px;left:34px;bottom:35px;--dur:1.9s;--delay:.8s;"></div>
-    <!-- steam -->
-    <div class="steam" style="left:36px;--sdur:2.4s;--sdelay:0s;"></div>
-    <div class="steam" style="left:45px;--sdur:2s;--sdelay:.7s;"></div>
-    <div class="steam" style="left:54px;--sdur:2.6s;--sdelay:1.3s;"></div>
   </div>
 
   <div class="section-divider"></div>
 
-  <p class="promise">Ti farò sapere presto.<br><strong>Nino</strong> is working for u! ✨</p>
+  <p class="promise" id="pickup-intro" style="margin-bottom:28px;display:none;">La carrozza passerà alle <strong>20:30</strong> — scegli da dove partire:</p>
+
+  <div class="pickup-wrap" id="pickup-wrap" style="display:none;">
+    <div class="pickup-card" id="pick-nino" onclick="selectPickup('nino')">
+      <div class="pickup-icon">🏠</div>
+      <div class="pickup-title">Casa di Nino</div>
+      <div class="pickup-sub">Partiamo insieme da qui</div>
+    </div>
+    <div class="pickup-card" id="pick-anna" onclick="selectPickup('anna')">
+      <div class="pickup-icon">🎠</div>
+      <div class="pickup-title">Casa mia</div>
+      <div class="pickup-sub">La carrozza passa a prendermi</div>
+    </div>
+  </div>
+
+  <div id="pickup-confirm" class="pickup-confirm" style="display:none;">
+    <div class="pickup-confirm-icon" id="pickup-confirm-icon"></div>
+    <div class="pickup-confirm-text" id="pickup-confirm-text"></div>
+    <button class="pickup-change" onclick="resetPickup()">← cambia scelta</button>
+  </div>
+
+  <p class="promise" id="nino-promise" style="margin-top:32px;display:none;"><strong>Nino</strong> ti aspetta. ✨</p>
 
 </div>
 
@@ -434,12 +555,12 @@ const STEPS = [
   {
     label: 'Organizzazione del trasporto',
     when:  'in corso',
-    unlock: new Date('2026-07-01T19:00:00')
+    unlock: new Date('2026-07-02T18:00:00')
   },
   {
-    label: 'Tutto pronto — a tra poco! 🥂',
+    label: 'Tutto pronto — la carrozza passa alle 20:30 🎠',
     when:  '24 ore prima',
-    unlock: new Date('2026-07-02T20:00:00')
+    unlock: new Date('2026-07-03T21:15:00')
   }
 ];
 
@@ -498,6 +619,7 @@ function revealSteps(){
     if(doneCnt >= STEPS.length){
       statusEl.textContent = 'Elaborazione completata ✓';
       document.querySelector('.pulse-dot').style.background='#3fb950';
+      revealPickup();
     } else if(doneCnt === 0){
       statusEl.textContent = 'Avvio elaborazione…';
     } else {
@@ -512,7 +634,7 @@ setTimeout(revealSteps, 500);
 /* ── Countdown — target: 3 luglio 2026 ore 20:00 ── */
 (function(){
   // Midpoint between 3 and 4 July — mystery preserved
-  const target = new Date('2026-07-03T20:00:00');
+  const target = new Date('2026-07-04T21:15:00');
 
   function pad(n){ return String(n).padStart(2,'0'); }
 
@@ -540,27 +662,96 @@ setTimeout(revealSteps, 500);
 })();
 
 
-/* ── Pot lid bob + wave ── */
+/* ── Table reveal sequence ── */
 (function(){
-  const lid = document.querySelector('.pot-svg rect[y="28"]');
-  const knob = document.querySelector('.pot-svg rect[y="23"]');
-  const wave1 = document.getElementById('wave1');
-  const wave2 = document.getElementById('wave2');
-  if(!lid) return;
-  let t = 0;
-  function animPot(){
-    const bob = Math.sin(t * 2.2) * 1.8;
-    lid.setAttribute('y',  28 + bob);
-    knob.setAttribute('y', 23 + bob);
-    // wave surface
-    const a = Math.sin(t * 3) * 2;
-    wave1.setAttribute('d', `M18 50 Q31 ${47+a} 45 50 Q59 ${53-a} 72 50`);
-    wave2.setAttribute('d', `M18 50 Q31 ${53-a} 45 50 Q59 ${47+a} 72 50`);
-    t += 0.04;
-    requestAnimationFrame(animPot);
-  }
-  animPot();
+  const order = [
+    ['tbl-plate-l','tbl-plate-r'],   // plates together
+    ['tbl-fork','tbl-knife'],         // cutlery
+    ['tbl-glass-l','tbl-glass-r'],    // glasses
+    ['tbl-candle'],                   // candle lights up
+    ['tbl-rose'],                     // rose appears last
+  ];
+  let delay = 800;
+  order.forEach(group => {
+    setTimeout(()=>{
+      group.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el) el.classList.add('show');
+      });
+    }, delay);
+    delay += 600;
+  });
 })();
+
+
+/* ── Pickup reveal ── */
+function revealPickup(){
+  const intro  = document.getElementById('pickup-intro');
+  const wrap   = document.getElementById('pickup-wrap');
+  const promise = document.getElementById('nino-promise');
+  if(!intro || intro.style.display !== 'none') return; // already shown
+  setTimeout(()=>{
+    intro.style.display = 'block';
+    intro.style.opacity = '0';
+    intro.style.transform = 'translateY(10px)';
+    intro.style.transition = 'opacity .7s ease, transform .7s ease';
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        intro.style.opacity = '1';
+        intro.style.transform = 'translateY(0)';
+      });
+    });
+  }, 400);
+  setTimeout(()=>{
+    wrap.style.display = 'grid';
+    wrap.style.opacity = '0';
+    wrap.style.transform = 'translateY(10px)';
+    wrap.style.transition = 'opacity .7s ease, transform .7s ease';
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        wrap.style.opacity = '1';
+        wrap.style.transform = 'translateY(0)';
+      });
+    });
+  }, 900);
+  setTimeout(()=>{
+    promise.style.display = 'block';
+    promise.style.opacity = '0';
+    promise.style.transition = 'opacity .7s ease';
+    requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ promise.style.opacity='1'; }); });
+  }, 1400);
+}
+
+/* ── Pickup choice ── */
+function selectPickup(choice){
+  const wrap    = document.getElementById('pickup-wrap');
+  const confirm = document.getElementById('pickup-confirm');
+  const icon    = document.getElementById('pickup-confirm-icon');
+  const text    = document.getElementById('pickup-confirm-text');
+
+  document.getElementById('pick-nino').classList.remove('selected');
+  document.getElementById('pick-anna').classList.remove('selected');
+  document.getElementById('pick-'+choice).classList.add('selected');
+
+  setTimeout(()=>{
+    wrap.style.display    = 'none';
+    confirm.style.display = 'block';
+    if(choice === 'nino'){
+      icon.textContent = '🏠';
+      text.innerHTML   = 'Perfetto — ci troviamo da Nino alle <strong style="color:#c9a84c;">20:30</strong>.<br>La carrozza partirà da lì insieme a te. 🎠';
+    } else {
+      icon.textContent = '🎠';
+      text.innerHTML   = 'Perfetto — la carrozza passerà a prenderti alle <strong style="color:#c9a84c;">20:30</strong>.<br>Preparati — sarà puntuale. 🌟';
+    }
+  }, 350);
+}
+
+function resetPickup(){
+  document.getElementById('pickup-wrap').style.display    = 'grid';
+  document.getElementById('pickup-confirm').style.display = 'none';
+  document.getElementById('pick-nino').classList.remove('selected');
+  document.getElementById('pick-anna').classList.remove('selected');
+}
 
 </script>
 </body>
